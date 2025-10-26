@@ -1,0 +1,104 @@
+# 轻量级 Kubernetes 部署配置
+# 适合免费云平台（Oracle Cloud, 学生机等）
+#
+# 特点:
+# - 单副本运行，节省资源
+# - 使用 H2 内存数据库，无需 MySQL
+# - 降低资源请求和限制
+# - 适合个人学习和演示
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todolist-app
+  namespace: todolist
+  labels:
+    app: todolist-app
+    version: lightweight
+spec:
+  replicas: 1  # 单副本，节省资源
+  selector:
+    matchLabels:
+      app: todolist-app
+  template:
+    metadata:
+      labels:
+        app: todolist-app
+    spec:
+      containers:
+        - name: todolist-app
+          image: todolist-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev"  # 使用 H2 内存数据库
+            - name: JAVA_OPTS
+              value: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              memory: "256Mi"  # 降低内存请求
+              cpu: "250m"      # 降低 CPU 请求
+            limits:
+              memory: "512Mi"  # 降低内存限制
+              cpu: "500m"      # 降低 CPU 限制
+      restartPolicy: Always
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: todolist-service
+  namespace: todolist
+  labels:
+    app: todolist-app
+spec:
+  type: NodePort  # 使用 NodePort，适合免费云平台
+  selector:
+    app: todolist-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+      nodePort: 30080  # 指定 NodePort，方便访问
+      name: http
+
+---
+# 可选: 如果资源充足，可以启用 HPA
+# apiVersion: autoscaling/v2
+# kind: HorizontalPodAutoscaler
+# metadata:
+#   name: todolist-hpa
+#   namespace: todolist
+# spec:
+#   scaleTargetRef:
+#     apiVersion: apps/v1
+#     kind: Deployment
+#     name: todolist-app
+#   minReplicas: 1
+#   maxReplicas: 3
+#   metrics:
+#     - type: Resource
+#       resource:
+#         name: cpu
+#         target:
+#           type: Utilization
+#           averageUtilization: 80

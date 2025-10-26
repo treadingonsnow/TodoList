@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待办事项管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .add-todo-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .input-group input,
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.9em;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .filters {
+            padding: 20px 30px;
+            background: white;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 20px;
+            font-size: 0.95em;
+        }
+
+        .todo-list {
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .todo-item {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .todo-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .todo-item.completed {
+            opacity: 0.7;
+            background: #f8f9fa;
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .todo-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #212529;
+            flex: 1;
+        }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .priority-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .priority-URGENT {
+            background: #dc3545;
+            color: white;
+        }
+
+        .priority-HIGH {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .priority-MEDIUM {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .priority-LOW {
+            background: #28a745;
+            color: white;
+        }
+
+        .todo-description {
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .todo-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 待办事项管理</h1>
+            <p>高效管理您的任务，提升工作效率</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">总任务</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="activeCount">0</div>
+                <div class="stat-label">进行中</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="completedCount">0</div>
+                <div class="stat-label">已完成</div>
+            </div>
+        </div>
+
+        <div class="add-todo-section">
+            <h2 style="margin-bottom: 20px; color: #495057;">➕ 添加新任务</h2>
+            <form id="addTodoForm">
+                <div class="input-group">
+                    <label for="title">任务标题 *</label>
+                    <input type="text" id="title" placeholder="输入任务标题..." required>
+                </div>
+                <div class="input-group">
+                    <label for="description">任务描述</label>
+                    <textarea id="description" placeholder="详细描述任务内容..."></textarea>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="priority">优先级</label>
+                        <select id="priority">
+                            <option value="LOW">🟢 低</option>
+                            <option value="MEDIUM" selected>🟡 中</option>
+                            <option value="HIGH">🟠 高</option>
+                            <option value="URGENT">🔴 紧急</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="dueDate">截止日期</label>
+                        <input type="datetime-local" id="dueDate">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">添加任务</button>
+            </form>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            <button class="filter-btn" data-filter="active">进行中</button>
+            <button class="filter-btn" data-filter="completed">已完成</button>
+            <button class="filter-btn" data-filter="URGENT">紧急</button>
+            <button class="filter-btn" data-filter="HIGH">高优先级</button>
+            <input type="text" class="search-box" id="searchBox" placeholder="🔍 搜索任务...">
+        </div>
+
+        <div class="todo-list" id="todoList">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>加载中...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = '/api/todos';
+        let allTodos = [];
+        let currentFilter = 'all';
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTodos();
+            setupEventListeners();
+        });
+
+        // 设置事件监听
+        function setupEventListeners() {
+            document.getElementById('addTodoForm').addEventListener('submit', handleAddTodo);
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentFilter = e.target.dataset.filter;
+                    renderTodos();
+                });
+            });
+
+            document.getElementById('searchBox').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                if (searchTerm) {
+                    searchTodos(searchTerm);
+                } else {
+                    renderTodos();
+                }
+            });
+        }
+
+        // 加载所有任务
+        async function loadTodos() {
+            try {
+                const response = await fetch(API_BASE_URL);
+                if (!response.ok) throw new Error('加载失败');
+                allTodos = await response.json();
+                renderTodos();
+                updateStats();
+            } catch (error) {
+                showNotification('加载任务失败：' + error.message, 'error');
+                document.getElementById('todoList').innerHTML = '<div class="empty-state"><h3>加载失败</h3><p>请检查后端服务是否运行</p></div>';
+            }
+        }
+
+        // 渲染任务列表
+        function renderTodos() {
+            const todoList = document.getElementById('todoList');
+
+            let filteredTodos = allTodos;
+
+            // 应用过滤器
+            if (currentFilter === 'active') {
+                filteredTodos = allTodos.filter(todo => !todo.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTodos = allTodos.filter(todo => todo.completed);
+            } else if (currentFilter !== 'all') {
+                filteredTodos = allTodos.filter(todo => todo.priority === currentFilter);
+            }
+
+            if (filteredTodos.length === 0) {
+                todoList.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h3>暂无任务</h3>
+                        <p>开始添加您的第一个待办事项吧！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            todoList.innerHTML = filteredTodos.map(todo => `
+                <div class="todo-item ${todo.completed ? 'completed' : ''}">
+                    <div class="todo-header">
+                        <div class="todo-title">${escapeHtml(todo.title)}</div>
+                        <span class="priority-badge priority-${todo.priority}">${getPriorityText(todo.priority)}</span>
+                    </div>
+                    ${todo.description ? `<div class="todo-description">${escapeHtml(todo.description)}</div>` : ''}
+                    <div class="todo-meta">
+                        ${todo.dueDate ? `<span>📅 截止: ${formatDate(todo.dueDate)}</span>` : ''}
+                        <span>🕒 创建: ${formatDate(todo.createdAt)}</span>
+                    </div>
+                    <div class="todo-actions">
+                        <button class="btn btn-small ${todo.completed ? 'btn-warning' : 'btn-success'}" onclick="toggleComplete(${todo.id}, ${!todo.completed})">
+                            ${todo.completed ? '↩️ 恢复' : '✓ 完成'}
+                        </button>
+                        <button class="btn btn-small btn-danger" onclick="deleteTodo(${todo.id})">🗑️ 删除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 添加任务
+        async function handleAddTodo(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const priority = document.getElementById('priority').value;
+            const dueDate = document.getElementById('dueDate').value;
+
+            const newTodo = {
+                title,
+                description: description || null,
+                priority,
+                dueDate: dueDate || null,
+                completed: false
+            };
+
+            try {
+                const response = await fetch(API_BASE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newTodo)
+                });
+
+                if (!response.ok) throw new Error('添加失败');
+
+                showNotification('✓ 任务添加成功！', 'success');
+                document.getElementById('addTodoForm').reset();
+                await loadTodos();
+            } catch (error) {
+                showNotification('添加任务失败：' + error.message, 'error');
+            }
+        }
+
+        // 切换完成状态
+        async function toggleComplete(id, completed) {
+            const todo = allTodos.find(t => t.id === id);
+            if (!todo) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...todo, completed })
+                });
+
+                if (!response.ok) throw new Error('更新失败');
+
+                showNotification(completed ? '✓ 任务已完成！' : '↩️ 任务已恢复', 'success');
+                await loadTodos();
+            } catch (error) {
+                showNotification('更新任务失败：' + error.message, 'error');
+            }
+        }
+
+        // 删除任务
+        async function deleteTodo(id) {
+            if (!confirm('确定要删除这个任务吗？')) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) throw new Error('删除失败');
+
+                showNotification('🗑️ 任务已删除', 'success');
+                await loadTodos();
+            } catch (error) {
+                showNotification('删除任务失败：' + error.message, 'error');
+            }
+        }
+
+        // 搜索任务
+        async function searchTodos(searchTerm) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/search?title=${encodeURIComponent(searchTerm)}`);
+                if (!response.ok) throw new Error('搜索失败');
+                allTodos = await response.json();
+                renderTodos();
+            } catch (error) {
+                showNotification('搜索失败：' + error.message, 'error');
+            }
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            document.getElementById('totalCount').textContent = allTodos.length;
+            document.getElementById('activeCount').textContent = allTodos.filter(t => !t.completed).length;
+            document.getElementById('completedCount').textContent = allTodos.filter(t => t.completed).length;
+        }
+
+        // 工具函数
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getPriorityText(priority) {
+            const map = {
+                'LOW': '低',
+                'MEDIUM': '中',
+                'HIGH': '高',
+                'URGENT': '紧急'
+            };
+            return map[priority] || priority;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

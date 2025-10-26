@@ -1,0 +1,36 @@
+version: '3.8'
+
+# 简化版 Docker Compose 配置
+# 仅使用 H2 内存数据库，适合免费云平台部署
+#
+# 使用方式:
+# docker-compose -f docker-compose-simple.yml up -d
+#
+# 访问: http://localhost:8080
+
+services:
+  todolist-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: todolist-app-simple
+    environment:
+      # 使用开发配置（H2 内存数据库）
+      SPRING_PROFILES_ACTIVE: dev
+      # JVM 优化选项
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+# 说明:
+# 1. 使用 H2 内存数据库，无需配置外部数据库
+# 2. 应用重启后数据会丢失（适合演示和测试）
+# 3. 如需数据持久化，可以修改 application.yml 使用 H2 文件模式
+# 4. 资源占用小，适合免费云平台（Oracle Cloud, Render.com 等）
